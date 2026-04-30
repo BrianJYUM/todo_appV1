@@ -8,9 +8,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      # 解決您看到的 Node.js 警告
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
       - uses: actions/checkout@v4
       
@@ -25,20 +22,18 @@ jobs:
         with:
           channel: 'stable'
           
-      - name: Find Project and Build
+      - name: Build APK
         run: |
-          # 自動尋找包含 pubspec.yaml 的資料夾
-          PROJECT_DIR=$(find . -name "pubspec.yaml" -exec dirname {} \;)
-          echo "找到專案路徑: $PROJECT_DIR"
-          cd "$PROJECT_DIR"
+          # 進入確切的專案資料夾
+          cd "todo_app_final_with_github_actions/todo_app"
           
           # 執行編譯
           flutter pub get
           flutter build apk --release --no-tree-shake-icons
           
-          # 將產出的 APK 移到根目錄方便上傳
-          mkdir -p $GITHUB_WORKSPACE/output
-          cp build/app/outputs/flutter-apk/app-release.apk $GITHUB_WORKSPACE/output/todo-app.apk
+          # 建立一個臨時目錄來存放產出的 APK
+          mkdir -p ../../output
+          cp build/app/outputs/flutter-apk/app-release.apk ../../output/todo-app.apk
         
       - name: Upload APK
         uses: actions/upload-artifact@v4
